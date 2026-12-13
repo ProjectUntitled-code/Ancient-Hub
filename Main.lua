@@ -1,48 +1,60 @@
--- Main.lua
--- The Loader
+-- ==========================================
+-- Main.lua (FIXED VERSION)
+-- Paste this into your executor
+-- ==========================================
 
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 
--- 1. Load GameChecker
-local function LoadScript(url)
-    pcall(function()
-        local script = game:HttpGet(url)
-        loadstring(script)()
+-- Helper to fetch scripts safely
+local function LoadRemoteScript(url)
+    local success, data = pcall(function()
+        return game:HttpGet(url)
     end)
+
+    if not success or not data or #data == 0 then
+        warn("Error loading script from: " .. url)
+        warn("Reason: " .. tostring(success) .. " / " .. tostring(data))
+        return nil
+    end
+
+    local func, err = loadstring(data)
+    if func then
+        pcall(func)
+    else
+        warn("Script loadstring error: " .. tostring(err))
+    end
 end
 
--- 2. Get the URLs for Config and Checker from GitHub
-local CheckerURL = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/GameChecker.lua"
-local ConfigURL = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Config.lua"
+-- 1. Define your GitHub Links
+local ConfigURL = "https://raw.githubusercontent.com/YourUsername/Exploit_Repository/main/Config.lua"
+local GameCheckerURL = "https://raw.githubusercontent.com/YourUsername/Exploit_Repository/main/GameChecker.lua"
 
--- 3. Fetch Config Data
-local Data = pcall(function()
+-- 2. Check if PlaceId Logic works
+local function GetGameIdentifier()
+    return tostring(game.PlaceId)
+end
+local currentId = GetGameIdentifier()
+print("Current Game PlaceId: " .. currentId)
+
+-- 3. Load Config Logic
+local ConfigSuccess, ConfigData = pcall(function()
     return game:HttpGet(ConfigURL)
 end)
 
-local CheckerModule = pcall(function()
-    return loadstring(game:HttpGet(CheckerURL))()
-end)
-
-if Data and CheckerModule then
-    -- Load the config data
-    local Config = loadstring(Data)()
+if ConfigSuccess and ConfigData then
+    local Config = loadstring(ConfigData)()
     
-    -- Get Current PlaceID
-    local PlaceId = CheckerModule.getPlaceId()
+    -- Find script for this game
+    local TargetScript = Config[currentId] or Config["Default"]
     
-    -- Find matching link
-    local TargetScriptLink = Config[PlaceId] or Config["Default"]
-    
-    if TargetScriptLink then
-        print("Game Detected: " .. PlaceId)
-        print("Loading Script from GitHub...")
-        
-        -- Load the specific game script
-        LoadScript(TargetScriptLink)
+    if TargetScript then
+        print("Found script for PlaceId: " .. currentId)
+        LoadRemoteScript(TargetScript)
     else
-        print("Game Script not found for ID: " .. PlaceId)
+        warn("No script found for PlaceId: " .. currentId)
     end
 else
-    warn("Failed to load Config or Checker from GitHub.")
+    warn("Failed to load Config.lua from GitHub.")
+    print("Make sure your repo is PUBLIC.")
 end
