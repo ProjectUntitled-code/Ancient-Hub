@@ -12,7 +12,7 @@ local function LoadScript(url)
 end
 
 -- 2. Get the URLs for Config and Checker from GitHub
-local CheckerURL = "https://raw.githubusercontent.com/YourUsername/Exploit_Repository/main/GameChecker.lua"
+local CheckerURL = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/GameChecker.lua"
 local ConfigURL = "https://raw.githubusercontent.com/YourUsername/Exploit_Repository/main/Config.lua"
 
 -- 3. Fetch Config Data
