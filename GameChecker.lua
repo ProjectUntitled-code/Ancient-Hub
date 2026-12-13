@@ -1,9 +1,9 @@
+-- ==========================================
 -- GameChecker.lua
--- Detects current Roblox PlaceId
-local function getPlaceId()
-    return tostring(game.PlaceId)
-end
-
+-- Returns a function to get the PlaceId
+-- ==========================================
 return {
-    getPlaceId = getPlaceId,
+    getPlaceId = function()
+        return tostring(game.PlaceId)
+    end
 }
