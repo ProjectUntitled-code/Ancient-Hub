@@ -1,13 +1,13 @@
 -- ==========================================
--- MAIN.LUA (Updated Error Handling)
+-- MAIN.LUA (Final Fixed Version)
 -- ==========================================
 
 local HttpService = game:GetService("HttpService")
 
--- Your GitHub URL
+-- 1. Your GitHub Config URL
 local ConfigURL = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Config.lua"
 
--- Helper to load scripts
+-- 2. Helper to load scripts
 local function LoadRemoteScript(url)
     local success, data = pcall(function()
         return game:HttpGet(url)
@@ -19,58 +19,59 @@ local function LoadRemoteScript(url)
     local func, err = loadstring(data)
     if func then
         pcall(func)
-        print("Script Loaded Successfully from: " .. url)
+        print("✅ Script Loaded Successfully")
     else
         warn("Error running script: " .. tostring(err))
     end
 end
 
-print("Starting Main Loader...")
+print("🚀 Starting Main Loader...")
 
 -- Debug: Check PlaceId
 local CurrentPlaceId = tostring(game.PlaceId)
-print("Detected PlaceId: " .. CurrentPlaceId)
+print("🆔 Detected PlaceId: " .. CurrentPlaceId)
 
--- Fetch Config
-local success, data = pcall(function()
+-- Fetch Config from GitHub
+local httpSuccess, httpData = pcall(function()
     return game:HttpGet(ConfigURL)
 end)
 
-if success and data then
-    print("Config.lua fetched successfully. Checking syntax...")
+if httpSuccess and httpData then
+    print("📄 Config.lua fetched successfully.")
     
-    -- CRITICAL FIX: Wrap loadstring in pcall
-    local configFunc, loadErr = loadstring(data)
+    local configFunc, loadErr = loadstring(httpData)
     
-    if not configFunc then
-        warn("CONFIG SYNTAX ERROR:")
-        warn("Your Config.lua has invalid code.")
-        warn("Error: " .. tostring(loadErr))
-        warn("Raw Config Content: " .. data)
-        return
-    end
-
-    -- Run the Config function to get the table
-    local configResult, configErr = pcall(configFunc)
-    
-    if configResult then
-        local ConfigTable = configResult -- This is the result of the function call
+    if configFunc then
+        print("⚙️ Config syntax is valid.")
         
-        -- Check for PlaceId
-        local TargetLink = ConfigTable[CurrentPlaceId] or ConfigTable["Default"]
+        local pcallSuccess, configResult = pcall(configFunc)
         
-        if TargetLink then
-            print("Target Script Link Found: " .. TargetLink)
-            LoadRemoteScript(TargetLink)
+        if pcallSuccess then
+            -- FIX IS HERE: We now use the SECOND argument (configResult)
+            local ConfigTable = configResult 
+            
+            if type(ConfigTable) ~= "table" then
+                warn("⚠️ Warning: Config.lua did not return a table.")
+                print("Raw return value: " .. tostring(ConfigTable))
+            else
+                -- Check for PlaceId
+                local TargetLink = ConfigTable[CurrentPlaceId] or ConfigTable["Default"]
+                
+                if TargetLink then
+                    print("🔗 Target Script Link Found.")
+                    LoadRemoteScript(TargetLink)
+                else
+                    warn("❌ No script URL found for PlaceId: " .. CurrentPlaceId)
+                    print("Please add the PlaceId: " .. CurrentPlaceId .. " to your Config.lua on GitHub")
+                end
+            end
         else
-            warn("No script URL found for PlaceId: " .. CurrentPlaceId)
-            warn("Make sure Config.lua matches the PlaceId: " .. CurrentPlaceId)
+            warn("🛑 Error running Config: " .. tostring(configResult))
         end
     else
-        warn("Error running Config result: " .. tostring(configErr))
+        warn("🛑 Syntax Error in Config.lua:")
+        warn(loadErr)
     end
-
 else
-    warn("Failed to fetch Config.lua from GitHub.")
-    warn("Make sure your repo is PUBLIC.")
+    warn("🛑 Failed to fetch Config.lua from GitHub.")
 end
