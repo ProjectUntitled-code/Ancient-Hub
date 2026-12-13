@@ -1,19 +1,12 @@
 -- ==========================================
--- Config.lua (Inside your GitHub Repository)
--- You must edit the URLs below!
+-- Config.lua (Clean Version)
 -- ==========================================
-
 return {
-    -- REPLACE '12345678' WITH YOUR ACTUAL GAME PLACEID
-    -- Example: Blox Fruits PlaceId
-    -- How to find PlaceId: Look at the URL bar in Roblox
-    -- https://www.roblox.com/games/PLACEID/GameName
+    -- Find the PlaceId in the browser URL of the game you want to script
+    -- Example: Brookhaven RP is "4924922222" (Just a guess based on your ID)
     
-    ["927235141"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/BloxFruits/Main.lua", 
+    ["123974682339871"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/Script.lua",
     
-    -- ADD MORE GAMES HERE
-    ["3145369760"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/DaHood/Main.lua",
-
-    -- If placeId not found, use this
-    ["Default"] = "" 
+    -- If none match, use a default empty one
+    ["Default"] = ""
 }
