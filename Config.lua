@@ -1,13 +1,19 @@
--- Config.lua
--- Map Your PlaceId to GitHub Raw Links
+-- ==========================================
+-- Config.lua (Inside your GitHub Repository)
+-- You must edit the URLs below!
+-- ==========================================
 
-local Config = {
-    -- Example PlaceIDs (Find these in your browser URL)
-    ["123974602339071"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/Blox_Fruits/MainScript.lua",
-    ["3145369760"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/main/Games/Da_Hood/MainScript.lua",
+return {
+    -- REPLACE '12345678' WITH YOUR ACTUAL GAME PLACEID
+    -- Example: Blox Fruits PlaceId
+    -- How to find PlaceId: Look at the URL bar in Roblox
+    -- https://www.roblox.com/games/PLACEID/GameName
     
-    -- Global Script (Loaded if not in a specific game)
-    ["Default"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/Blox_Fruits/MainScript.lua"
-}
+    ["927235141"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/BloxFruits/Main.lua", 
+    
+    -- ADD MORE GAMES HERE
+    ["3145369760"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/DaHood/Main.lua",
 
-return Config
+    -- If placeId not found, use this
+    ["Default"] = "" 
+}
