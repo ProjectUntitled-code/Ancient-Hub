@@ -1,77 +1,39 @@
 -- ==========================================
--- MAIN.LUA (Final Fixed Version)
+-- Main.lua (Hub Loader)
 -- ==========================================
 
+print("🚀 Ancient Hub Loading...")
+
 local HttpService = game:GetService("HttpService")
+local baseRepo = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/main/"
 
--- 1. Your GitHub Config URL
-local ConfigURL = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Config.lua"
-
--- 2. Helper to load scripts
-local function LoadRemoteScript(url)
-    local success, data = pcall(function()
-        return game:HttpGet(url)
-    end)
-
-    if not success then warn("Failed to fetch script from: " .. url) return end
-    if not data or #data == 0 then warn("Script data is empty.") return end
-
-    local func, err = loadstring(data)
-    if func then
-        pcall(func)
-        print("✅ Script Loaded Successfully")
-    else
-        warn("Error running script: " .. tostring(err))
+-- Helper to load remote scripts
+local function loadRemote(url)
+    local success, data = pcall(function() return game:HttpGet(url) end)
+    if success and data then
+        local func = loadstring(data)
+        if func then pcall(func) end
     end
 end
 
-print("🚀 Starting Main Loader...")
+-- 1. Load init.lua (Setup)
+loadRemote(baseRepo .. "init.lua")
 
--- Debug: Check PlaceId
-local CurrentPlaceId = tostring(game.PlaceId)
-print("🆔 Detected PlaceId: " .. CurrentPlaceId)
+-- 2. Load GameChecker
+local checkerFunc = loadstring(game:HttpGet(baseRepo .. "GameChecker.lua"))()
+local PlaceId = checkerFunc.getPlaceId()
+print("🆔 Detected PlaceId: " .. PlaceId)
 
--- Fetch Config from GitHub
-local httpSuccess, httpData = pcall(function()
-    return game:HttpGet(ConfigURL)
-end)
+-- 3. Load Config
+local configFunc = loadstring(game:HttpGet(baseRepo .. "Config.lua"))()
+local LinkConfig = configFunc.ConfigMap
 
-if httpSuccess and httpData then
-    print("📄 Config.lua fetched successfully.")
-    
-    local configFunc, loadErr = loadstring(httpData)
-    
-    if configFunc then
-        print("⚙️ Config syntax is valid.")
-        
-        local pcallSuccess, configResult = pcall(configFunc)
-        
-        if pcallSuccess then
-            -- FIX IS HERE: We now use the SECOND argument (configResult)
-            local ConfigTable = configResult 
-            
-            if type(ConfigTable) ~= "table" then
-                warn("⚠️ Warning: Config.lua did not return a table.")
-                print("Raw return value: " .. tostring(ConfigTable))
-            else
-                -- Check for PlaceId
-                local TargetLink = ConfigTable[CurrentPlaceId] or ConfigTable["Default"]
-                
-                if TargetLink then
-                    print("🔗 Target Script Link Found.")
-                    LoadRemoteScript(TargetLink)
-                else
-                    warn("❌ No script URL found for PlaceId: " .. CurrentPlaceId)
-                    print("Please add the PlaceId: " .. CurrentPlaceId .. " to your Config.lua on GitHub")
-                end
-            end
-        else
-            warn("🛑 Error running Config: " .. tostring(configResult))
-        end
-    else
-        warn("🛑 Syntax Error in Config.lua:")
-        warn(loadErr)
-    end
+-- 4. Load Specific Game Script
+local TargetScript = LinkConfig[PlaceId] or LinkConfig["Default"]
+
+if TargetScript and TargetScript ~= "" then
+    print("🎮 Loading Script for: " .. PlaceId)
+    loadRemote(TargetScript)
 else
-    warn("🛑 Failed to fetch Config.lua from GitHub.")
+    warn("⚠️ No script found for PlaceId: " .. PlaceId)
 end
