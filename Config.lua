@@ -1,6 +1,14 @@
+-- ==========================================
+-- Config.lua
+-- This matches the PlaceId to the GitHub script path
+-- ==========================================
 return {
-    -- Make sure this ID matches your detected ID: 123974682339071
-    ["123974682339071"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/refs/heads/main/Games/Blox_Fruits/MainScript.lua",
-    
-    ["Default"] = ""
+    ConfigMap = {
+        -- EXAMPLE: Blox Fruits ID (Replace 927235141 with the real ID)
+        -- Note: "main" matches your branch name
+        ["927235141"] = "https://raw.githubusercontent.com/ProjectUntitled-code/Ancient-Hub/main/Games/Blox_Fruits/MainScript.lua",
+        
+        -- Default script if no game is detected
+        ["Default"] = "" 
+    }
 }
