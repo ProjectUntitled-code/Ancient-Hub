@@ -4041,7 +4041,10 @@ local function buildPremiumPage()
     end
     commandRow(".bring <name|v>", "Stops their tasks and brings every matching hub user to the premium player")
     commandRow(".freeze", "Stops their tasks, brings them to the premium player and freezes them in place")
+    commandRow(".unfreeze", "Releases the freeze so the hub user can move again")
     commandRow(".follow", "Makes the hub users follow the premium player")
+    commandRow(".unfollow", "Stops following the premium player")
+    commandRow(".sit", "Stops their tasks and makes the hub users sit down")
     commandRow(".reset", "Makes the hub user reset their character")
     commandRow(".kick", "Kicks the hub user from the server with a Kicked By Premium User message")
 
@@ -4055,7 +4058,7 @@ local function buildPremiumPage()
         v.TextTruncate = Enum.TextTruncate.AtEnd
         return v
     end
-    infoRow("Commands", "5")
+    infoRow("Commands", "8")
     local chatStatus = infoRow("Chat listener", "Not connected", GREY)
     infoRow("Chat access", "Premium user only")
     infoRow("Targets", "All hub users")
@@ -4074,7 +4077,10 @@ local function buildPremiumPage()
     preview(".bring al")
     preview(".bring v")
     preview(".freeze")
+    preview(".unfreeze")
     preview(".follow")
+    preview(".unfollow")
+    preview(".sit")
     preview(".reset")
     preview(".kick")
 end
@@ -6664,12 +6670,30 @@ local function startPremiumCommands()
             bringTo(sender)
             freezeInPlace()
             notify("Frozen by premium")
+        elseif command == "unfreeze" then
+            if not matchingSelf(argument) then return end
+            unfreeze()
+            notify("Unfrozen by premium")
         elseif command == "follow" then
             if not matchingSelf(argument) then return end
             stopTasks()
             unfreeze()
             startFollow(sender)
             notify("Following " .. sender.Name)
+        elseif command == "unfollow" then
+            if not matchingSelf(argument) then return end
+            stopFollow()
+            notify("Stopped following premium")
+        elseif command == "sit" then
+            if not matchingSelf(argument) then return end
+            stopTasks()
+            unfreeze()
+            local _, character = localRoot()
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                pcall(function() humanoid.Sit = true end)
+            end
+            notify("Told to sit by premium")
         elseif command == "reset" then
             if not matchingSelf(argument) then return end
             stopTasks()
